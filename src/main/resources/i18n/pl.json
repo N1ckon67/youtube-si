@@ -1,0 +1,35 @@
+{
+  "ui": {
+    "title": "Co chcesz obejrzeć na YouTube?",
+    "next": "Dalej",
+    "choose": "Wybierz co najmniej jedną odpowiedź.",
+    "result": "Polecane kanały:",
+    "noresult": "Brak rekomendacji dla tej ścieżki (rozbuduj bazę wiedzy).",
+    "restart": "Zacznij od nowa"
+  },
+  "questions": {
+    "kind": "Kogo chcesz oglądać?",
+    "accent": "Jaki akcent lubisz?",
+    "style": "Wolisz filmy według scenariusza czy spontaniczne?",
+    "tennant": "Czy David Tennant jest dla Ciebie atrakcyjny?",
+    "rock": "Wolisz rock fortepianowy czy gitarowy?",
+    "genres": "Jakie treści Cię interesują? (możesz wybrać kilka)"
+  },
+  "answers": {
+    "vlogger": "Vlogera",
+    "musician": "Muzyka",
+    "someone_else": "Kogoś innego",
+    "american": "Amerykański",
+    "british": "Brytyjski",
+    "scripted": "Według scenariusza",
+    "spontaneous": "Spontaniczne",
+    "yes": "Tak",
+    "no": "Nie",
+    "piano": "Fortepianowy",
+    "guitar": "Gitarowy",
+    "pranks": "Publiczne psikusy",
+    "statistics": "Statystyki",
+    "games": "Gry",
+    "none": "Nic z tych"
+  }
+}

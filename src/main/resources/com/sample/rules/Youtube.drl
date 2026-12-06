@@ -1,0 +1,152 @@
+package com.sample.rules;
+
+import java.util.Arrays;
+
+declare Answer
+    question : String
+    value    : String
+end
+
+declare Ask
+    question : String
+    type     : String
+    options  : java.util.List
+end
+
+declare Recommendation
+    channel : String
+end
+
+// ------------------------------------------------------------------------------------------
+
+rule "Ask kind"
+when
+    not Answer(question == "kind")
+    not Ask(question == "kind")
+then
+    insert(new Ask("kind", "single", Arrays.asList("vlogger", "musician", "someone_else")));
+end
+
+rule "Ask accent"
+when
+    Answer(question == "kind", value == "vlogger")
+    not Answer(question == "accent")
+    not Ask(question == "accent")
+then
+    insert(new Ask("accent", "single", Arrays.asList("american", "british")));
+end
+
+rule "Ask scripted or spontaneous"
+when
+    Answer(question == "kind", value == "vlogger")
+    Answer(question == "accent", value == "american")
+    not Answer(question == "style")
+    not Ask(question == "style")
+then
+    insert(new Ask("style", "single", Arrays.asList("scripted", "spontaneous")));
+end
+
+rule "Ask Tennant"
+when
+    Answer(question == "kind", value == "vlogger")
+    Answer(question == "accent", value == "british")
+    not Answer(question == "tennant")
+    not Ask(question == "tennant")
+then
+    insert(new Ask("tennant", "single", Arrays.asList("yes", "no")));
+end
+
+rule "Ask rock type"
+when
+    Answer(question == "kind", value == "musician")
+    not Answer(question == "rock")
+    not Ask(question == "rock")
+then
+    insert(new Ask("rock", "single", Arrays.asList("piano", "guitar")));
+end
+
+rule "Ask genres"
+when
+    Answer(question == "kind", value == "someone_else")
+    not Answer(question == "genres")
+    not Ask(question == "genres")
+then
+    insert(new Ask("genres", "multi", Arrays.asList("pranks", "statistics", "games", "none")));
+end
+
+// --------------------------------------------------------------------------------------
+
+rule "Recommend MissXRoJas"
+when
+    Answer(question == "kind", value == "vlogger")
+    Answer(question == "accent", value == "american")
+    Answer(question == "style", value == "spontaneous")
+    not Recommendation(channel == "MISSXROJAS")
+then
+    insert(new Recommendation("MISSXROJAS"));
+end
+
+rule "Recommend ElectricFaerieDust"
+when
+    Answer(question == "kind", value == "vlogger")
+    Answer(question == "accent", value == "american")
+    Answer(question == "style", value == "scripted")
+    not Recommendation(channel == "ELECTRICFAERIEDUST")
+then
+    insert(new Recommendation("ELECTRICFAERIEDUST"));
+end
+
+rule "Recommend LittleAdge"
+when
+    Answer(question == "kind", value == "vlogger")
+    Answer(question == "accent", value == "british")
+    Answer(question == "tennant", value == "yes")
+    not Recommendation(channel == "LITTLEADGE")
+then
+    insert(new Recommendation("LITTLEADGE"));
+end
+
+rule "Recommend MikeLombardoMusic"
+when
+    Answer(question == "kind", value == "musician")
+    Answer(question == "rock", value == "piano")
+    not Recommendation(channel == "MIKELOMBARDOMUSIC")
+then
+    insert(new Recommendation("MIKELOMBARDOMUSIC"));
+end
+
+rule "Recommend DoctorNoise"
+when
+    Answer(question == "kind", value == "musician")
+    Answer(question == "rock", value == "guitar")
+    not Recommendation(channel == "DOCTORNOISE")
+then
+    insert(new Recommendation("DOCTORNOISE"));
+end
+
+rule "Recommend ImproveEverywhere"
+when
+    Answer(question == "kind", value == "someone_else")
+    Answer(question == "genres", value == "pranks")
+    not Recommendation(channel == "IMPROVEEVERYWHERE")
+then
+    insert(new Recommendation("IMPROVEEVERYWHERE"));
+end
+
+rule "Recommend TheWillofDC"
+when
+    Answer(question == "kind", value == "someone_else")
+    Answer(question == "genres", value == "statistics")
+    not Recommendation(channel == "THEWILLOFDC")
+then
+    insert(new Recommendation("THEWILLOFDC"));
+end
+
+rule "Recommend TruthOrFail"
+when
+    Answer(question == "kind", value == "someone_else")
+    Answer(question == "genres", value == "games")
+    not Recommendation(channel == "TRUTHORFAIL")
+then
+    insert(new Recommendation("TRUTHORFAIL"));
+end
