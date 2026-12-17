@@ -10,7 +10,7 @@ Baza wiedzy odwzorowuje cały schemat blokowy „So you want to watch YouTube”
 |---|---|
 | Java JDK | 11 |
 | Drools Runtime | 7.46.0.Final |
-| Eclipse IDE | _(wpisz wersję, w której realizowano projekt)_ |
+| Eclipse IDE | 2021-09 |
 | Maven | wbudowany m2e w Eclipse albo Maven 3.x |
 
 Biblioteki zewnętrzne pobiera Maven (`pom.xml`): Drools 7.46.0.Final, Gson 2.10.1 (odczyt JSON), Logback 1.2.13 (logi).
