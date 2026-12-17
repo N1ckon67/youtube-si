@@ -1,22 +1,35 @@
-package com.sample.rules;
+package com.sample.rules
 
 import java.util.Arrays;
 
+// ============================================================================================
+//  Baza wiedzy: "So you want to watch YouTube" (Karen Kavett) - cala schemat blokowy.
+//
+//  Wiedza przedmiotowa jest wylacznie w tym pliku. Tresc pytan i odpowiedzi (po polsku) jest w
+//  /i18n/pl.json pod kluczami: questions.<pytanie>, answers.<pytanie>.<odpowiedz>, channels.<KANAL>.
+// ============================================================================================
+
+// Odpowiedz uzytkownika na pytanie (przy pytaniu wielokrotnego wyboru - jeden fakt na kazda opcje).
 declare Answer
     question : String
     value    : String
 end
 
+// Stan interfejsu: pytanie do zadania uzytkownikowi (type: "single" albo "multi").
 declare Ask
     question : String
     type     : String
     options  : java.util.List
 end
 
+// Wniosek koncowy - polecany kanal.
 declare Recommendation
     channel : String
 end
 
+
+// ------------------------------------------------------------------------------------------
+// PYTANIA
 // ------------------------------------------------------------------------------------------
 
 rule "Ask kind"
@@ -24,129 +37,1154 @@ when
     not Answer(question == "kind")
     not Ask(question == "kind")
 then
-    insert(new Ask("kind", "single", Arrays.asList("vlogger", "musician", "someone_else")));
+    insert(new Ask("kind", "multi", Arrays.asList("vlogger", "musician", "someone_else")));
+end
+
+rule "Ask channel_format"
+when
+    Answer(question == "kind", value == "vlogger")
+    not Answer(question == "channel_format")
+    not Ask(question == "channel_format")
+then
+    insert(new Ask("channel_format", "single", Arrays.asList("collab", "single")));
+end
+
+rule "Ask video_age"
+when
+    Answer(question == "channel_format", value == "collab")
+    not Answer(question == "video_age")
+    not Ask(question == "video_age")
+then
+    insert(new Ask("video_age", "single", Arrays.asList("new", "old")));
+end
+
+rule "Ask relationships"
+when
+    Answer(question == "video_age", value == "new")
+    not Answer(question == "relationships")
+    not Ask(question == "relationships")
+then
+    insert(new Ask("relationships", "single", Arrays.asList("sick", "happy")));
+end
+
+rule "Ask doctor_who"
+when
+    Answer(question == "relationships", value == "sick")
+    not Answer(question == "doctor_who")
+    not Ask(question == "doctor_who")
+then
+    insert(new Ask("doctor_who", "single", Arrays.asList("absolutely", "whats_that")));
+end
+
+rule "Ask people_count"
+when
+    Answer(question == "doctor_who", value == "whats_that")
+    not Answer(question == "people_count")
+    not Ask(question == "people_count")
+then
+    insert(new Ask("people_count", "single", Arrays.asList("five", "two")));
+end
+
+rule "Ask height"
+when
+    Answer(question == "people_count", value == "two")
+    not Answer(question == "height")
+    not Ask(question == "height")
+then
+    insert(new Ask("height", "single", Arrays.asList("short", "tall")));
+end
+
+rule "Ask collab_gender"
+when
+    Answer(question == "height", value == "tall")
+    not Answer(question == "collab_gender")
+    not Ask(question == "collab_gender")
+then
+    insert(new Ask("collab_gender", "single", Arrays.asList("girls", "boys")));
 end
 
 rule "Ask accent"
 when
-    Answer(question == "kind", value == "vlogger")
+    Answer(question == "channel_format", value == "single")
     not Answer(question == "accent")
     not Ask(question == "accent")
 then
-    insert(new Ask("accent", "single", Arrays.asList("american", "british")));
+    insert(new Ask("accent", "single", Arrays.asList("british", "american", "something_else")));
 end
 
-rule "Ask scripted or spontaneous"
+rule "Ask david_tennant"
 when
-    Answer(question == "kind", value == "vlogger")
-    Answer(question == "accent", value == "american")
-    not Answer(question == "style")
-    not Ask(question == "style")
-then
-    insert(new Ask("style", "single", Arrays.asList("scripted", "spontaneous")));
-end
-
-rule "Ask Tennant"
-when
-    Answer(question == "kind", value == "vlogger")
     Answer(question == "accent", value == "british")
-    not Answer(question == "tennant")
-    not Ask(question == "tennant")
+    not Answer(question == "david_tennant")
+    not Ask(question == "david_tennant")
 then
-    insert(new Ask("tennant", "single", Arrays.asList("yes", "no")));
+    insert(new Ask("david_tennant", "single", Arrays.asList("duh", "no")));
 end
 
-rule "Ask rock type"
+rule "Ask instrument_boys"
 when
-    Answer(question == "kind", value == "musician")
-    not Answer(question == "rock")
-    not Ask(question == "rock")
+    Answer(question == "david_tennant", value == "no")
+    not Answer(question == "instrument_boys")
+    not Ask(question == "instrument_boys")
 then
-    insert(new Ask("rock", "single", Arrays.asList("piano", "guitar")));
+    insert(new Ask("instrument_boys", "single", Arrays.asList("yes", "no")));
 end
 
-rule "Ask genres"
+rule "Ask twilight"
+when
+    Answer(question == "instrument_boys", value == "yes")
+    not Answer(question == "twilight")
+    not Ask(question == "twilight")
+then
+    insert(new Ask("twilight", "single", Arrays.asList("yes", "no", "dont_care")));
+end
+
+rule "Ask scripted_or_spontaneous"
+when
+    Answer(question == "instrument_boys", value == "no")
+    not Answer(question == "scripted_or_spontaneous")
+    not Ask(question == "scripted_or_spontaneous")
+then
+    insert(new Ask("scripted_or_spontaneous", "single", Arrays.asList("spontaneous", "scripted")));
+end
+
+rule "Ask canada"
+when
+    Answer(question == "accent", value == "something_else")
+    not Answer(question == "canada")
+    not Ask(question == "canada")
+then
+    insert(new Ask("canada", "single", Arrays.asList("yeah", "canada_sucks")));
+end
+
+rule "Ask funnier"
+when
+    Answer(question == "canada", value == "canada_sucks")
+    not Answer(question == "funnier")
+    not Ask(question == "funnier")
+then
+    insert(new Ask("funnier", "single", Arrays.asList("self_deprecating_humor", "jokes_about_chickens")));
+end
+
+rule "Ask singing"
+when
+    Answer(question == "accent", value == "american")
+    not Answer(question == "singing")
+    not Ask(question == "singing")
+then
+    insert(new Ask("singing", "single", Arrays.asList("sometimes_sings", "never_sings")));
+end
+
+rule "Ask rapping"
+when
+    Answer(question == "singing", value == "sometimes_sings")
+    not Answer(question == "rapping")
+    not Ask(question == "rapping")
+then
+    insert(new Ask("rapping", "single", Arrays.asList("yes", "no")));
+end
+
+rule "Ask breakfast_songs"
+when
+    Answer(question == "rapping", value == "no")
+    not Answer(question == "breakfast_songs")
+    not Ask(question == "breakfast_songs")
+then
+    insert(new Ask("breakfast_songs", "single", Arrays.asList("of_course", "um_no")));
+end
+
+rule "Ask charts_graphs"
+when
+    Answer(question == "breakfast_songs", value == "um_no")
+    not Answer(question == "charts_graphs")
+    not Ask(question == "charts_graphs")
+then
+    insert(new Ask("charts_graphs", "single", Arrays.asList("yes", "not_really")));
+end
+
+rule "Ask all_caps"
+when
+    Answer(question == "charts_graphs", value == "not_really")
+    not Answer(question == "all_caps")
+    not Ask(question == "all_caps")
+then
+    insert(new Ask("all_caps", "single", Arrays.asList("yes", "not_my_style")));
+end
+
+rule "Ask girls_or_boys_rule"
+when
+    Answer(question == "all_caps", value == "yes")
+    not Answer(question == "girls_or_boys_rule")
+    not Ask(question == "girls_or_boys_rule")
+then
+    insert(new Ask("girls_or_boys_rule", "single", Arrays.asList("girls", "boys")));
+end
+
+rule "Ask fiveawesomegirl"
+when
+    Answer(question == "all_caps", value == "not_my_style")
+    not Answer(question == "fiveawesomegirl")
+    not Ask(question == "fiveawesomegirl")
+then
+    insert(new Ask("fiveawesomegirl", "single", Arrays.asList("yes", "no")));
+end
+
+rule "Ask happy_people"
+when
+    Answer(question == "fiveawesomegirl", value == "no")
+    not Answer(question == "happy_people")
+    not Ask(question == "happy_people")
+then
+    insert(new Ask("happy_people", "single", Arrays.asList("sad", "happy")));
+end
+
+rule "Ask when_not_singing"
+when
+    Answer(question == "happy_people", value == "sad")
+    not Answer(question == "when_not_singing")
+    not Ask(question == "when_not_singing")
+then
+    insert(new Ask("when_not_singing", "single", Arrays.asList("talk_fast", "talk_slow")));
+end
+
+rule "Ask review_topic"
+when
+    Answer(question == "when_not_singing", value == "talk_slow")
+    not Answer(question == "review_topic")
+    not Ask(question == "review_topic")
+then
+    insert(new Ask("review_topic", "single", Arrays.asList("technology", "books")));
+end
+
+rule "Ask daily_videos"
+when
+    Answer(question == "singing", value == "never_sings")
+    not Answer(question == "daily_videos")
+    not Ask(question == "daily_videos")
+then
+    insert(new Ask("daily_videos", "single", Arrays.asList("yes", "no")));
+end
+
+rule "Ask need_advice"
+when
+    Answer(question == "daily_videos", value == "no")
+    not Answer(question == "need_advice")
+    not Ask(question == "need_advice")
+then
+    insert(new Ask("need_advice", "single", Arrays.asList("yes_please", "no")));
+end
+
+rule "Ask different_versions"
+when
+    Answer(question == "need_advice", value == "no")
+    not Answer(question == "different_versions")
+    not Ask(question == "different_versions")
+then
+    insert(new Ask("different_versions", "single", Arrays.asList("yes", "no_thats_weird")));
+end
+
+rule "Ask subscribers"
+when
+    Answer(question == "different_versions", value == "no_thats_weird")
+    not Answer(question == "subscribers")
+    not Ask(question == "subscribers")
+then
+    insert(new Ask("subscribers", "single", Arrays.asList("more_than_100k", "less_than_100k")));
+end
+
+rule "Ask watch_someone"
+when
+    Answer(question == "subscribers", value == "more_than_100k")
+    not Answer(question == "watch_someone")
+    not Ask(question == "watch_someone")
+then
+    insert(new Ask("watch_someone", "single", Arrays.asList("talk_world_issues", "put_on_makeup", "rant_and_be_adorable")));
+end
+
+rule "Ask typography"
+when
+    Answer(question == "subscribers", value == "less_than_100k")
+    not Answer(question == "typography")
+    not Ask(question == "typography")
+then
+    insert(new Ask("typography", "single", Arrays.asList("agreed", "whats_typography")));
+end
+
+rule "Ask fiveawesomes"
+when
+    Answer(question == "typography", value == "whats_typography")
+    not Answer(question == "fiveawesomes")
+    not Ask(question == "fiveawesomes")
+then
+    insert(new Ask("fiveawesomes", "single", Arrays.asList("yes", "who_are_they")));
+end
+
+rule "Ask fiveawesomes_gender"
+when
+    Answer(question == "fiveawesomes", value == "yes")
+    not Answer(question == "fiveawesomes_gender")
+    not Ask(question == "fiveawesomes_gender")
+then
+    insert(new Ask("fiveawesomes_gender", "single", Arrays.asList("girls", "boys")));
+end
+
+rule "Ask picky"
+when
+    Answer(question == "fiveawesomes", value == "who_are_they")
+    not Answer(question == "picky")
+    not Ask(question == "picky")
+then
+    insert(new Ask("picky", "single", Arrays.asList("yup")));
+end
+
+rule "Ask watch_format"
 when
     Answer(question == "kind", value == "someone_else")
-    not Answer(question == "genres")
-    not Ask(question == "genres")
+    not Answer(question == "watch_format")
+    not Ask(question == "watch_format")
 then
-    insert(new Ask("genres", "multi", Arrays.asList("pranks", "statistics", "games", "none")));
+    insert(new Ask("watch_format", "single", Arrays.asList("weekly_show", "web_series", "something_else")));
 end
 
-// --------------------------------------------------------------------------------------
-
-rule "Recommend MissXRoJas"
+rule "Ask more_interesting"
 when
-    Answer(question == "kind", value == "vlogger")
-    Answer(question == "accent", value == "american")
-    Answer(question == "style", value == "spontaneous")
-    not Recommendation(channel == "MISSXROJAS")
+    Answer(question == "watch_format", value == "weekly_show")
+    not Answer(question == "more_interesting")
+    not Ask(question == "more_interesting")
 then
-    insert(new Recommendation("MISSXROJAS"));
+    insert(new Ask("more_interesting", "single", Arrays.asList("celebrity_gossip", "viral_videos")));
 end
 
-rule "Recommend ElectricFaerieDust"
+rule "Ask fantasy"
 when
-    Answer(question == "kind", value == "vlogger")
-    Answer(question == "accent", value == "american")
-    Answer(question == "style", value == "scripted")
-    not Recommendation(channel == "ELECTRICFAERIEDUST")
+    Answer(question == "watch_format", value == "web_series")
+    not Answer(question == "fantasy")
+    not Ask(question == "fantasy")
 then
-    insert(new Recommendation("ELECTRICFAERIEDUST"));
+    insert(new Ask("fantasy", "single", Arrays.asList("world_of_warcraft", "harry_potter")));
 end
 
-rule "Recommend LittleAdge"
+rule "Ask dominos"
 when
-    Answer(question == "kind", value == "vlogger")
-    Answer(question == "accent", value == "british")
-    Answer(question == "tennant", value == "yes")
+    Answer(question == "watch_format", value == "something_else")
+    not Answer(question == "dominos")
+    not Ask(question == "dominos")
+then
+    insert(new Ask("dominos", "single", Arrays.asList("true", "false")));
+end
+
+rule "Ask destruction"
+when
+    Answer(question == "dominos", value == "false")
+    not Answer(question == "destruction")
+    not Ask(question == "destruction")
+then
+    insert(new Ask("destruction", "single", Arrays.asList("absolutely", "not_really")));
+end
+
+rule "Ask blender_or_microwave"
+when
+    Answer(question == "destruction", value == "absolutely")
+    not Answer(question == "blender_or_microwave")
+    not Ask(question == "blender_or_microwave")
+then
+    insert(new Ask("blender_or_microwave", "single", Arrays.asList("blender", "microwave")));
+end
+
+rule "Ask special_effects"
+when
+    Answer(question == "destruction", value == "not_really")
+    not Answer(question == "special_effects")
+    not Ask(question == "special_effects")
+then
+    insert(new Ask("special_effects", "single", Arrays.asList("bring_it_on", "no_thanks")));
+end
+
+rule "Ask would_you_rather_be"
+when
+    Answer(question == "special_effects", value == "bring_it_on")
+    not Answer(question == "would_you_rather_be")
+    not Ask(question == "would_you_rather_be")
+then
+    insert(new Ask("would_you_rather_be", "single", Arrays.asList("art_based", "music_based", "explosive")));
+end
+
+rule "Ask skit"
+when
+    Answer(question == "special_effects", value == "no_thanks")
+    not Answer(question == "skit")
+    not Ask(question == "skit")
+then
+    insert(new Ask("skit", "single", Arrays.asList("sure", "no")));
+end
+
+rule "Ask skit_offended"
+when
+    Answer(question == "skit", value == "sure")
+    not Answer(question == "skit_offended")
+    not Ask(question == "skit_offended")
+then
+    insert(new Ask("skit_offended", "single", Arrays.asList("yes", "no")));
+end
+
+rule "Ask asian_or_white"
+when
+    Answer(question == "skit_offended", value == "yes")
+    not Answer(question == "asian_or_white")
+    not Ask(question == "asian_or_white")
+then
+    insert(new Ask("asian_or_white", "single", Arrays.asList("asian", "white")));
+end
+
+rule "Ask game"
+when
+    Answer(question == "skit", value == "no")
+    not Answer(question == "game")
+    not Ask(question == "game")
+then
+    insert(new Ask("game", "single", Arrays.asList("yes", "no")));
+end
+
+rule "Ask statistics"
+when
+    Answer(question == "game", value == "no")
+    not Answer(question == "statistics")
+    not Ask(question == "statistics")
+then
+    insert(new Ask("statistics", "single", Arrays.asList("yes", "no")));
+end
+
+rule "Ask pranks"
+when
+    Answer(question == "statistics", value == "no")
+    not Answer(question == "pranks")
+    not Ask(question == "pranks")
+then
+    insert(new Ask("pranks", "single", Arrays.asList("yes", "no")));
+end
+
+rule "Ask charity"
+when
+    Answer(question == "pranks", value == "no")
+    not Answer(question == "charity")
+    not Ask(question == "charity")
+then
+    insert(new Ask("charity", "single", Arrays.asList("yes", "no")));
+end
+
+rule "Ask musician_type"
+when
+    Answer(question == "kind", value == "musician")
+    not Answer(question == "musician_type")
+    not Ask(question == "musician_type")
+then
+    insert(new Ask("musician_type", "single", Arrays.asList("wizard", "muggle")));
+end
+
+rule "Ask wizard_rock"
+when
+    Answer(question == "musician_type", value == "wizard")
+    not Answer(question == "wizard_rock")
+    not Ask(question == "wizard_rock")
+then
+    insert(new Ask("wizard_rock", "single", Arrays.asList("kind_of_weird", "awesome")));
+end
+
+rule "Ask live_only"
+when
+    Answer(question == "wizard_rock", value == "awesome")
+    not Answer(question == "live_only")
+    not Ask(question == "live_only")
+then
+    insert(new Ask("live_only", "single", Arrays.asList("yes", "no")));
+end
+
+rule "Ask too_cheap"
+when
+    Answer(question == "live_only", value == "no")
+    not Answer(question == "too_cheap")
+    not Ask(question == "too_cheap")
+then
+    insert(new Ask("too_cheap", "single", Arrays.asList("weasley", "malfoy")));
+end
+
+rule "Ask whomping_willow"
+when
+    Answer(question == "too_cheap", value == "malfoy")
+    not Answer(question == "whomping_willow")
+    not Ask(question == "whomping_willow")
+then
+    insert(new Ask("whomping_willow", "single", Arrays.asList("true", "false")));
+end
+
+rule "Ask existence_necessary"
+when
+    Answer(question == "musician_type", value == "muggle")
+    not Answer(question == "existence_necessary")
+    not Ask(question == "existence_necessary")
+then
+    insert(new Ask("existence_necessary", "single", Arrays.asList("no", "yes")));
+end
+
+rule "Ask lost"
+when
+    Answer(question == "existence_necessary", value == "yes")
+    not Answer(question == "lost")
+    not Ask(question == "lost")
+then
+    insert(new Ask("lost", "single", Arrays.asList("absolutely", "not_at_all")));
+end
+
+rule "Ask couples"
+when
+    Answer(question == "lost", value == "not_at_all")
+    not Answer(question == "couples")
+    not Ask(question == "couples")
+then
+    insert(new Ask("couples", "single", Arrays.asList("yes", "blech")));
+end
+
+rule "Ask electronica"
+when
+    Answer(question == "couples", value == "yes")
+    not Answer(question == "electronica")
+    not Ask(question == "electronica")
+then
+    insert(new Ask("electronica", "single", Arrays.asList("yes", "no")));
+end
+
+rule "Ask music_offended"
+when
+    Answer(question == "couples", value == "blech")
+    not Answer(question == "music_offended")
+    not Ask(question == "music_offended")
+then
+    insert(new Ask("music_offended", "single", Arrays.asList("yes", "no")));
+end
+
+rule "Ask ukuleles"
+when
+    Answer(question == "music_offended", value == "yes")
+    not Answer(question == "ukuleles")
+    not Ask(question == "ukuleles")
+then
+    insert(new Ask("ukuleles", "single", Arrays.asList("heck_yes", "not_really")));
+end
+
+rule "Ask nerdy_or_normal"
+when
+    Answer(question == "ukuleles", value == "heck_yes")
+    not Answer(question == "nerdy_or_normal")
+    not Ask(question == "nerdy_or_normal")
+then
+    insert(new Ask("nerdy_or_normal", "single", Arrays.asList("nerdy", "normal")));
+end
+
+rule "Ask mellow_or_rock"
+when
+    Answer(question == "ukuleles", value == "not_really")
+    not Answer(question == "mellow_or_rock")
+    not Ask(question == "mellow_or_rock")
+then
+    insert(new Ask("mellow_or_rock", "single", Arrays.asList("mellow", "rock")));
+end
+
+rule "Ask lyrics"
+when
+    Answer(question == "mellow_or_rock", value == "rock")
+    not Answer(question == "lyrics")
+    not Ask(question == "lyrics")
+then
+    insert(new Ask("lyrics", "single", Arrays.asList("normal", "strange")));
+end
+
+rule "Ask piano_or_guitar"
+when
+    Answer(question == "lyrics", value == "normal")
+    not Answer(question == "piano_or_guitar")
+    not Ask(question == "piano_or_guitar")
+then
+    insert(new Ask("piano_or_guitar", "single", Arrays.asList("piano", "guitar")));
+end
+
+rule "Ask miley_or_random"
+when
+    Answer(question == "lyrics", value == "strange")
+    not Answer(question == "miley_or_random")
+    not Ask(question == "miley_or_random")
+then
+    insert(new Ask("miley_or_random", "single", Arrays.asList("miley", "random")));
+end
+
+
+// ------------------------------------------------------------------------------------------
+// REKOMENDACJE
+// ------------------------------------------------------------------------------------------
+
+rule "Recommend FIVEAWESOMEGUYS"
+when
+    Answer(question == "video_age", value == "old")
+    not Recommendation(channel == "FIVEAWESOMEGUYS")
+then
+    insert(new Recommendation("FIVEAWESOMEGUYS"));
+end
+
+rule "Recommend VLOGLOVERS"
+when
+    Answer(question == "relationships", value == "happy")
+    not Recommendation(channel == "VLOGLOVERS")
+then
+    insert(new Recommendation("VLOGLOVERS"));
+end
+
+rule "Recommend TARDISTACULAR"
+when
+    Answer(question == "doctor_who", value == "absolutely")
+    not Recommendation(channel == "TARDISTACULAR")
+then
+    insert(new Recommendation("TARDISTACULAR"));
+end
+
+rule "Recommend FIVEAWESOMEGIRLS"
+when
+    Answer(question == "people_count", value == "five")
+    not Recommendation(channel == "FIVEAWESOMEGIRLS")
+then
+    insert(new Recommendation("FIVEAWESOMEGIRLS"));
+end
+
+rule "Recommend SHORTSISTERS256"
+when
+    Answer(question == "height", value == "short")
+    not Recommendation(channel == "SHORTSISTERS256")
+then
+    insert(new Recommendation("SHORTSISTERS256"));
+end
+
+rule "Recommend SISTERSALAD"
+when
+    Answer(question == "collab_gender", value == "girls")
+    not Recommendation(channel == "SISTERSALAD")
+then
+    insert(new Recommendation("SISTERSALAD"));
+end
+
+rule "Recommend VLOGBROTHERS"
+when
+    Answer(question == "collab_gender", value == "boys")
+    not Recommendation(channel == "VLOGBROTHERS")
+then
+    insert(new Recommendation("VLOGBROTHERS"));
+end
+
+rule "Recommend LITTLEADGE"
+when
+    Answer(question == "david_tennant", value == "duh")
     not Recommendation(channel == "LITTLEADGE")
 then
     insert(new Recommendation("LITTLEADGE"));
 end
 
-rule "Recommend MikeLombardoMusic"
+rule "Recommend NERIMON"
 when
-    Answer(question == "kind", value == "musician")
-    Answer(question == "rock", value == "piano")
-    not Recommendation(channel == "MIKELOMBARDOMUSIC")
+    Answer(question == "twilight", value == "yes")
+    not Recommendation(channel == "NERIMON")
 then
-    insert(new Recommendation("MIKELOMBARDOMUSIC"));
+    insert(new Recommendation("NERIMON"));
 end
 
-rule "Recommend DoctorNoise"
+rule "Recommend GET_OUT_OF_MY_FLOWCHART"
 when
-    Answer(question == "kind", value == "musician")
-    Answer(question == "rock", value == "guitar")
-    not Recommendation(channel == "DOCTORNOISE")
+    Answer(question == "twilight", value == "no")
+    not Recommendation(channel == "GET_OUT_OF_MY_FLOWCHART")
 then
-    insert(new Recommendation("DOCTORNOISE"));
+    insert(new Recommendation("GET_OUT_OF_MY_FLOWCHART"));
 end
 
-rule "Recommend ImproveEverywhere"
+rule "Recommend CHARLIEISSOCOOLLIKE"
 when
-    Answer(question == "kind", value == "someone_else")
-    Answer(question == "genres", value == "pranks")
-    not Recommendation(channel == "IMPROVEEVERYWHERE")
+    Answer(question == "twilight", value == "dont_care")
+    not Recommendation(channel == "CHARLIEISSOCOOLLIKE")
 then
-    insert(new Recommendation("IMPROVEEVERYWHERE"));
+    insert(new Recommendation("CHARLIEISSOCOOLLIKE"));
 end
 
-rule "Recommend TheWillofDC"
+rule "Recommend MISSXROJAS"
 when
-    Answer(question == "kind", value == "someone_else")
-    Answer(question == "genres", value == "statistics")
+    Answer(question == "scripted_or_spontaneous", value == "spontaneous")
+    not Recommendation(channel == "MISSXROJAS")
+then
+    insert(new Recommendation("MISSXROJAS"));
+end
+
+rule "Recommend ELECTRICFAERIEDUST"
+when
+    Answer(question == "scripted_or_spontaneous", value == "scripted")
+    not Recommendation(channel == "ELECTRICFAERIEDUST")
+then
+    insert(new Recommendation("ELECTRICFAERIEDUST"));
+end
+
+rule "Recommend GUNAROLLA"
+when
+    Answer(question == "canada", value == "yeah")
+    not Recommendation(channel == "GUNAROLLA")
+then
+    insert(new Recommendation("GUNAROLLA"));
+end
+
+rule "Recommend COMMUNITYCHANNEL"
+when
+    Answer(question == "funnier", value == "self_deprecating_humor")
+    not Recommendation(channel == "COMMUNITYCHANNEL")
+then
+    insert(new Recommendation("COMMUNITYCHANNEL"));
+end
+
+rule "Recommend ROBOFILLET"
+when
+    Answer(question == "funnier", value == "jokes_about_chickens")
+    not Recommendation(channel == "ROBOFILLET")
+then
+    insert(new Recommendation("ROBOFILLET"));
+end
+
+rule "Recommend HAYLEYGHOOVER"
+when
+    Answer(question == "rapping", value == "yes")
+    not Recommendation(channel == "HAYLEYGHOOVER")
+then
+    insert(new Recommendation("HAYLEYGHOOVER"));
+end
+
+rule "Recommend WHEEZYWAITER"
+when
+    Answer(question == "breakfast_songs", value == "of_course")
+    not Recommendation(channel == "WHEEZYWAITER")
+then
+    insert(new Recommendation("WHEEZYWAITER"));
+end
+
+rule "Recommend MICKELEH"
+when
+    Answer(question == "charts_graphs", value == "yes")
+    not Recommendation(channel == "MICKELEH")
+then
+    insert(new Recommendation("MICKELEH"));
+end
+
+rule "Recommend ITALKTOSNAKES"
+when
+    Answer(question == "girls_or_boys_rule", value == "girls")
+    not Recommendation(channel == "ITALKTOSNAKES")
+then
+    insert(new Recommendation("ITALKTOSNAKES"));
+end
+
+rule "Recommend LUKECONARD"
+when
+    Answer(question == "girls_or_boys_rule", value == "boys")
+    not Recommendation(channel == "LUKECONARD")
+then
+    insert(new Recommendation("LUKECONARD"));
+end
+
+rule "Recommend DEVILISHLYPURE"
+when
+    Answer(question == "fiveawesomegirl", value == "yes")
+    not Recommendation(channel == "DEVILISHLYPURE")
+then
+    insert(new Recommendation("DEVILISHLYPURE"));
+end
+
+rule "Recommend HOPEONATENSPEED"
+when
+    Answer(question == "happy_people", value == "happy")
+    not Recommendation(channel == "HOPEONATENSPEED")
+then
+    insert(new Recommendation("HOPEONATENSPEED"));
+end
+
+rule "Recommend FIZZYLIMON"
+when
+    Answer(question == "when_not_singing", value == "talk_fast")
+    not Recommendation(channel == "FIZZYLIMON")
+then
+    insert(new Recommendation("FIZZYLIMON"));
+end
+
+rule "Recommend IJUSTINE"
+when
+    Answer(question == "review_topic", value == "technology")
+    not Recommendation(channel == "IJUSTINE")
+then
+    insert(new Recommendation("IJUSTINE"));
+end
+
+rule "Recommend BANDGEEK8408"
+when
+    Answer(question == "review_topic", value == "books")
+    not Recommendation(channel == "BANDGEEK8408")
+then
+    insert(new Recommendation("BANDGEEK8408"));
+end
+
+rule "Recommend BREAKINGNYC"
+when
+    Answer(question == "daily_videos", value == "yes")
+    not Recommendation(channel == "BREAKINGNYC")
+then
+    insert(new Recommendation("BREAKINGNYC"));
+end
+
+rule "Recommend PERON75"
+when
+    Answer(question == "need_advice", value == "yes_please")
+    not Recommendation(channel == "PERON75")
+then
+    insert(new Recommendation("PERON75"));
+end
+
+rule "Recommend ELMIFY"
+when
+    Answer(question == "different_versions", value == "yes")
+    not Recommendation(channel == "ELMIFY")
+then
+    insert(new Recommendation("ELMIFY"));
+end
+
+rule "Recommend POGOBAT"
+when
+    Answer(question == "watch_someone", value == "talk_world_issues")
+    not Recommendation(channel == "POGOBAT")
+then
+    insert(new Recommendation("POGOBAT"));
+end
+
+rule "Recommend MICHELLEPHAN"
+when
+    Answer(question == "watch_someone", value == "put_on_makeup")
+    not Recommendation(channel == "MICHELLEPHAN")
+then
+    insert(new Recommendation("MICHELLEPHAN"));
+end
+
+rule "Recommend MEEKAKITTY"
+when
+    Answer(question == "watch_someone", value == "rant_and_be_adorable")
+    not Recommendation(channel == "MEEKAKITTY")
+then
+    insert(new Recommendation("MEEKAKITTY"));
+end
+
+rule "Recommend XPERPETUALMOTION"
+when
+    Answer(question == "typography", value == "agreed")
+    not Recommendation(channel == "XPERPETUALMOTION")
+then
+    insert(new Recommendation("XPERPETUALMOTION"));
+end
+
+rule "Recommend OWLSSAYHOOOT"
+when
+    Answer(question == "fiveawesomes_gender", value == "girls")
+    not Recommendation(channel == "OWLSSAYHOOOT")
+then
+    insert(new Recommendation("OWLSSAYHOOOT"));
+end
+
+rule "Recommend ALANVLOGS"
+when
+    Answer(question == "fiveawesomes_gender", value == "boys")
+    not Recommendation(channel == "ALANVLOGS")
+then
+    insert(new Recommendation("ALANVLOGS"));
+end
+
+rule "Recommend THATZAK"
+when
+    Answer(question == "picky", value == "yup")
+    not Recommendation(channel == "THATZAK")
+then
+    insert(new Recommendation("THATZAK"));
+end
+
+rule "Recommend WHATTHEBUCKSHOW"
+when
+    Answer(question == "more_interesting", value == "celebrity_gossip")
+    not Recommendation(channel == "WHATTHEBUCKSHOW")
+then
+    insert(new Recommendation("WHATTHEBUCKSHOW"));
+end
+
+rule "Recommend RAYWILLIAMJOHNSON"
+when
+    Answer(question == "more_interesting", value == "viral_videos")
+    not Recommendation(channel == "RAYWILLIAMJOHNSON")
+then
+    insert(new Recommendation("RAYWILLIAMJOHNSON"));
+end
+
+rule "Recommend WATCHTHEGUILD"
+when
+    Answer(question == "fantasy", value == "world_of_warcraft")
+    not Recommendation(channel == "WATCHTHEGUILD")
+then
+    insert(new Recommendation("WATCHTHEGUILD"));
+end
+
+rule "Recommend SCARHEADSHOW"
+when
+    Answer(question == "fantasy", value == "harry_potter")
+    not Recommendation(channel == "SCARHEADSHOW")
+then
+    insert(new Recommendation("SCARHEADSHOW"));
+end
+
+rule "Recommend FLIPPYCAT"
+when
+    Answer(question == "dominos", value == "true")
+    not Recommendation(channel == "FLIPPYCAT")
+then
+    insert(new Recommendation("FLIPPYCAT"));
+end
+
+rule "Recommend BLENDTEC"
+when
+    Answer(question == "blender_or_microwave", value == "blender")
+    not Recommendation(channel == "BLENDTEC")
+then
+    insert(new Recommendation("BLENDTEC"));
+end
+
+rule "Recommend JPIZZLE1122"
+when
+    Answer(question == "blender_or_microwave", value == "microwave")
+    not Recommendation(channel == "JPIZZLE1122")
+then
+    insert(new Recommendation("JPIZZLE1122"));
+end
+
+rule "Recommend KICKTHEPJ"
+when
+    Answer(question == "would_you_rather_be", value == "art_based")
+    not Recommendation(channel == "KICKTHEPJ")
+then
+    insert(new Recommendation("KICKTHEPJ"));
+end
+
+rule "Recommend MYSTERYGUITARMAN"
+when
+    Answer(question == "would_you_rather_be", value == "music_based")
+    not Recommendation(channel == "MYSTERYGUITARMAN")
+then
+    insert(new Recommendation("MYSTERYGUITARMAN"));
+end
+
+rule "Recommend FREDDIEW"
+when
+    Answer(question == "would_you_rather_be", value == "explosive")
+    not Recommendation(channel == "FREDDIEW")
+then
+    insert(new Recommendation("FREDDIEW"));
+end
+
+rule "Recommend SHANEDAWSONTV"
+when
+    Answer(question == "skit_offended", value == "no")
+    not Recommendation(channel == "SHANEDAWSONTV")
+then
+    insert(new Recommendation("SHANEDAWSONTV"));
+end
+
+rule "Recommend NIGAHIGA"
+when
+    Answer(question == "asian_or_white", value == "asian")
+    not Recommendation(channel == "NIGAHIGA")
+then
+    insert(new Recommendation("NIGAHIGA"));
+end
+
+rule "Recommend SMOSH"
+when
+    Answer(question == "asian_or_white", value == "white")
+    not Recommendation(channel == "SMOSH")
+then
+    insert(new Recommendation("SMOSH"));
+end
+
+rule "Recommend TRUTHORFAIL"
+when
+    Answer(question == "game", value == "yes")
+    not Recommendation(channel == "TRUTHORFAIL")
+then
+    insert(new Recommendation("TRUTHORFAIL"));
+end
+
+rule "Recommend THEWILLOFDC"
+when
+    Answer(question == "statistics", value == "yes")
     not Recommendation(channel == "THEWILLOFDC")
 then
     insert(new Recommendation("THEWILLOFDC"));
 end
 
-rule "Recommend TruthOrFail"
+rule "Recommend IMPROVEEVERYWHERE"
 when
-    Answer(question == "kind", value == "someone_else")
-    Answer(question == "genres", value == "games")
-    not Recommendation(channel == "TRUTHORFAIL")
+    Answer(question == "pranks", value == "yes")
+    not Recommendation(channel == "IMPROVEEVERYWHERE")
 then
-    insert(new Recommendation("TRUTHORFAIL"));
+    insert(new Recommendation("IMPROVEEVERYWHERE"));
+end
+
+rule "Recommend UNCULTUREDPROJECT"
+when
+    Answer(question == "charity", value == "yes")
+    not Recommendation(channel == "UNCULTUREDPROJECT")
+then
+    insert(new Recommendation("UNCULTUREDPROJECT"));
+end
+
+rule "Recommend FRED"
+when
+    Answer(question == "charity", value == "no")
+    not Recommendation(channel == "FRED")
+then
+    insert(new Recommendation("FRED"));
+end
+
+rule "Recommend FELTBEATS"
+when
+    Answer(question == "wizard_rock", value == "kind_of_weird")
+    not Recommendation(channel == "FELTBEATS")
+then
+    insert(new Recommendation("FELTBEATS"));
+end
+
+rule "Recommend KARENSWROCKVIDEOS"
+when
+    Answer(question == "live_only", value == "yes")
+    not Recommendation(channel == "KARENSWROCKVIDEOS")
+then
+    insert(new Recommendation("KARENSWROCKVIDEOS"));
+end
+
+rule "Recommend MINISTRYOFMAGICMUSIC"
+when
+    Answer(question == "too_cheap", value == "weasley")
+    not Recommendation(channel == "MINISTRYOFMAGICMUSIC")
+then
+    insert(new Recommendation("MINISTRYOFMAGICMUSIC"));
+end
+
+rule "Recommend THEWHOMPINGWILLOWS"
+when
+    Answer(question == "whomping_willow", value == "true")
+    not Recommendation(channel == "THEWHOMPINGWILLOWS")
+then
+    insert(new Recommendation("THEWHOMPINGWILLOWS"));
+end
+
+rule "Recommend BUTTERBEERWROCKS"
+when
+    Answer(question == "whomping_willow", value == "false")
+    not Recommendation(channel == "BUTTERBEERWROCKS")
+then
+    insert(new Recommendation("BUTTERBEERWROCKS"));
+end
+
+rule "Recommend PAIGERAILSTONE"
+when
+    Answer(question == "existence_necessary", value == "no")
+    not Recommendation(channel == "PAIGERAILSTONE")
+then
+    insert(new Recommendation("PAIGERAILSTONE"));
+end
+
+rule "Recommend THEOCEANICSIXMUSIC"
+when
+    Answer(question == "lost", value == "absolutely")
+    not Recommendation(channel == "THEOCEANICSIXMUSIC")
+then
+    insert(new Recommendation("THEOCEANICSIXMUSIC"));
+end
+
+rule "Recommend ALLCAPSMUSIC"
+when
+    Answer(question == "electronica", value == "yes")
+    not Recommendation(channel == "ALLCAPSMUSIC")
+then
+    insert(new Recommendation("ALLCAPSMUSIC"));
+end
+
+rule "Recommend POMPLAMOOSEMUSIC"
+when
+    Answer(question == "electronica", value == "no")
+    not Recommendation(channel == "POMPLAMOOSEMUSIC")
+then
+    insert(new Recommendation("POMPLAMOOSEMUSIC"));
+end
+
+rule "Recommend BOBURNHAM"
+when
+    Answer(question == "music_offended", value == "no")
+    not Recommendation(channel == "BOBURNHAM")
+then
+    insert(new Recommendation("BOBURNHAM"));
+end
+
+rule "Recommend SWEETAFTON23"
+when
+    Answer(question == "nerdy_or_normal", value == "nerdy")
+    not Recommendation(channel == "SWEETAFTON23")
+then
+    insert(new Recommendation("SWEETAFTON23"));
+end
+
+rule "Recommend JAAAAAAA"
+when
+    Answer(question == "nerdy_or_normal", value == "normal")
+    not Recommendation(channel == "JAAAAAAA")
+then
+    insert(new Recommendation("JAAAAAAA"));
+end
+
+rule "Recommend SONGSFROMPAUL"
+when
+    Answer(question == "mellow_or_rock", value == "mellow")
+    not Recommendation(channel == "SONGSFROMPAUL")
+then
+    insert(new Recommendation("SONGSFROMPAUL"));
+end
+
+rule "Recommend MIKELOMBARDOMUSIC"
+when
+    Answer(question == "piano_or_guitar", value == "piano")
+    not Recommendation(channel == "MIKELOMBARDOMUSIC")
+then
+    insert(new Recommendation("MIKELOMBARDOMUSIC"));
+end
+
+rule "Recommend DOCTORNOISE"
+when
+    Answer(question == "piano_or_guitar", value == "guitar")
+    not Recommendation(channel == "DOCTORNOISE")
+then
+    insert(new Recommendation("DOCTORNOISE"));
+end
+
+rule "Recommend DAVEDAYS"
+when
+    Answer(question == "miley_or_random", value == "miley")
+    not Recommendation(channel == "DAVEDAYS")
+then
+    insert(new Recommendation("DAVEDAYS"));
+end
+
+rule "Recommend RHETTANDLINK"
+when
+    Answer(question == "miley_or_random", value == "random")
+    not Recommendation(channel == "RHETTANDLINK")
+then
+    insert(new Recommendation("RHETTANDLINK"));
 end

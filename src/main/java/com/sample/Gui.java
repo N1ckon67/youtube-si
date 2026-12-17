@@ -31,7 +31,7 @@ public class Gui extends JFrame {
         super();
         setTitle(texts.get("ui", "title"));
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(520, 420);
+        setSize(520, 460);
         setLocationRelativeTo(null);
 
         optionsPanel.setLayout(new BoxLayout(optionsPanel, BoxLayout.Y_AXIS));
@@ -57,10 +57,10 @@ public class Gui extends JFrame {
             return;
         }
 
-        questionLabel.setText("<html><b>" + texts.get("questions", current.id) + "</b></html>");
+        questionLabel.setText("<html><body style='width:400px'><b>" + texts.get("questions", current.id) + "</b></body></html>");
         ButtonGroup group = new ButtonGroup();
         for (String opt : current.options) {
-            String label = texts.get("answers", opt);
+            String label = texts.get("answers", current.id + "." + opt);
             AbstractButton b = current.isMulti() ? new JCheckBox(label) : new JRadioButton(label);
             b.setActionCommand(opt);
             if (!current.isMulti()) {
@@ -110,7 +110,7 @@ public class Gui extends JFrame {
         } else {
             questionLabel.setText("<html><b>" + texts.get("ui", "result") + "</b></html>");
             for (String r : recs) {
-                optionsPanel.add(new JLabel(r));
+                optionsPanel.add(new JLabel(texts.get("channels", r)));
             }
         }
         optionsPanel.revalidate();
